@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Find Evil Agent - Architecture Diagram</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap');
+
+  :root {
+    --bg: #0a0e1a;
+    --panel: #0f1628;
+    --border: #1e3a5f;
+    --accent: #00d4ff;
+    --red: #ff3366;
+    --green: #00ff88;
+    --yellow: #ffd700;
+    --text: #c8d8e8;
+    --dim: #4a6080;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Rajdhani', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    padding: 40px 20px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse at 20% 20%, rgba(0,212,255,0.05) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(255,51,102,0.05) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  /* Grid overlay */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 50px;
+  }
+
+  .header-badge {
+    display: inline-block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    border: 1px solid rgba(0,212,255,0.3);
+    padding: 4px 16px;
+    margin-bottom: 16px;
+    background: rgba(0,212,255,0.05);
+  }
+
+  h1 {
+    font-size: 36px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .subtitle {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: var(--dim);
+    letter-spacing: 2px;
+  }
+
+  /* Main diagram */
+  .diagram {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    align-items: center;
+  }
+
+  /* Input section */
+  .input-section {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-bottom: 0;
+  }
+
+  .input-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--dim);
+    padding: 16px 24px;
+    min-width: 200px;
+    text-align: center;
+    position: relative;
+  }
+
+  .input-box .label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    color: var(--dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .input-box .title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .input-box .icon {
+    font-size: 24px;
+    margin-bottom: 6px;
+  }
+
+  /* Arrow */
+  .arrow-down {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 0;
+  }
+
+  .arrow-line {
+    width: 2px;
+    height: 30px;
+    background: linear-gradient(to bottom, var(--accent), rgba(0,212,255,0.3));
+    position: relative;
+  }
+
+  .arrow-line::after {
+    content: '▼';
+    position: absolute;
+    bottom: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--accent);
+    font-size: 10px;
+  }
+
+  .arrow-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    color: var(--dim);
+    letter-spacing: 1px;
+    margin-top: 18px;
+  }
+
+  /* Steps */
+  .steps-row {
+    display: flex;
+    gap: 0;
+    align-items: stretch;
+    width: 100%;
+    max-width: 900px;
+  }
+
+  .step {
+    flex: 1;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 20px 16px;
+    position: relative;
+    transition: border-color 0.3s;
+  }
+
+  .step:hover {
+    border-color: var(--accent);
+  }
+
+  .step:not(:last-child)::after {
+    content: '→';
+    position: absolute;
+    right: -12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--accent);
+    font-size: 16px;
+    z-index: 2;
+    background: var(--bg);
+    padding: 2px 0;
+  }
+
+  .step-num {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .step-icon { font-size: 22px; margin-bottom: 8px; }
+
+  .step-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .step-desc {
+    font-size: 11px;
+    color: var(--dim);
+    line-height: 1.5;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .step-tag {
+    display: inline-block;
+    margin-top: 8px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    padding: 2px 8px;
+    border-radius: 2px;
+  }
+
+  .tag-blue { background: rgba(0,212,255,0.1); color: var(--accent); border: 1px solid rgba(0,212,255,0.3); }
+  .tag-red { background: rgba(255,51,102,0.1); color: var(--red); border: 1px solid rgba(255,51,102,0.3); }
+  .tag-green { background: rgba(0,255,136,0.1); color: var(--green); border: 1px solid rgba(0,255,136,0.3); }
+  .tag-yellow { background: rgba(255,215,0,0.1); color: var(--yellow); border: 1px solid rgba(255,215,0,0.3); }
+
+  /* Self correction loop */
+  .loop-section {
+    width: 100%;
+    max-width: 900px;
+    margin: 0;
+    border: 1px dashed rgba(255,215,0,0.3);
+    border-top: none;
+    padding: 16px 20px;
+    background: rgba(255,215,0,0.02);
+    position: relative;
+  }
+
+  .loop-label {
+    position: absolute;
+    top: -10px;
+    left: 20px;
+    background: var(--bg);
+    padding: 0 8px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--yellow);
+    letter-spacing: 2px;
+  }
+
+  .loop-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--dim);
+  }
+
+  .loop-arrow {
+    color: var(--yellow);
+    font-size: 14px;
+  }
+
+  /* Output section */
+  .output-section {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    width: 100%;
+    max-width: 900px;
+  }
+
+  .output-box {
+    flex: 1;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-bottom: 2px solid var(--green);
+    padding: 16px;
+    text-align: center;
+  }
+
+  .output-box .label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    color: var(--dim);
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+  }
+
+  .output-box .title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--green);
+  }
+
+  .output-box .icon { font-size: 20px; margin-bottom: 6px; }
+
+  /* Tech stack */
+  .tech-section {
+    margin-top: 40px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    padding: 24px;
+  }
+
+  .tech-title {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+  }
+
+  .tech-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .tech-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+  }
+
+  .tech-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  /* Requirements */
+  .req-section {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .req-item {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--green);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .req-check {
+    color: var(--green);
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .req-text {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .req-sub {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    color: var(--dim);
+    margin-top: 2px;
+  }
+
+  /* Footer */
+  .footer {
+    margin-top: 30px;
+    text-align: center;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--dim);
+    letter-spacing: 2px;
+  }
+
+  .footer span { color: var(--accent); }
+
+  /* Scan line animation */
+  @keyframes scan {
+    0% { transform: translateY(-100%); }
+    100% { transform: translateY(100vh); }
+  }
+
+  .scanline {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(to right, transparent, rgba(0,212,255,0.1), transparent);
+    animation: scan 4s linear infinite;
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  .blink {
+    animation: pulse 2s ease-in-out infinite;
+  }
+</style>
+</head>
+<body>
+<div class="scanline"></div>
+
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <div class="header-badge">SYSTEM ARCHITECTURE v2.0</div>
+    <h1>Find Evil <span>Agent</span></h1>
+    <div class="subtitle">// AUTONOMOUS CYBERSECURITY INCIDENT RESPONSE SYSTEM //</div>
+  </div>
+
+  <div class="diagram">
+
+    <!-- INPUT -->
+    <div class="input-section">
+      <div class="input-box">
+        <div class="label">INPUT</div>
+        <div class="icon">📄</div>
+        <div class="title">System Log File</div>
+      </div>
+      <div class="input-box">
+        <div class="label">CONFIG</div>
+        <div class="icon">🔑</div>
+        <div class="title">.env / API Key</div>
+      </div>
+    </div>
+
+    <!-- Arrow -->
+    <div class="arrow-down">
+      <div class="arrow-line"></div>
+      <div class="arrow-label">LOG INGESTION</div>
+    </div>
+
+    <!-- Steps -->
+    <div class="steps-row">
+      <div class="step">
+        <div class="step-num">STEP 01</div>
+        <div class="step-icon">🔍</div>
+        <div class="step-title">Log Analysis</div>
+        <div class="step-desc">analyze_log()<br>Keyword scanning<br>Line-level tracking</div>
+        <div class="step-tag tag-blue">analyze_log()</div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">STEP 02</div>
+        <div class="step-icon">🤖</div>
+        <div class="step-title">AI Reasoning</div>
+        <div class="step-desc">Groq API call<br>Llama 3.1 model<br>Narrative generation</div>
+        <div class="step-tag tag-red">Groq LLM</div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">STEP 03</div>
+        <div class="step-icon">✅</div>
+        <div class="step-title">Validation</div>
+        <div class="step-desc">validate_findings()<br>Consistency check<br>Error detection</div>
+        <div class="step-tag tag-yellow">Self-Correction</div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">STEP 04</div>
+        <div class="step-icon">📊</div>
+        <div class="step-title">Report Export</div>
+        <div class="step-desc">JSON generation<br>Audit trail<br>Timestamp log</div>
+        <div class="step-tag tag-green">report.json</div>
+      </div>
+    </div>
+
+    <!-- Self correction loop -->
+    <div class="loop-section">
+      <div class="loop-label">⟳ SELF-CORRECTION LOOP</div>
+      <div class="loop-content">
+        <span class="loop-arrow">↺</span>
+        <span>If validation FAILS → retry with corrected prompt</span>
+        <span class="loop-arrow">|</span>
+        <span>Max retries: 3</span>
+        <span class="loop-arrow">|</span>
+        <span>Auto-detects: false positives, missed threats</span>
+        <span class="loop-arrow">|</span>
+        <span class="blink" style="color: var(--yellow);">HACKATHON REQUIREMENT ✓</span>
+      </div>
+    </div>
+
+    <!-- Arrow -->
+    <div class="arrow-down">
+      <div class="arrow-line"></div>
+      <div class="arrow-label">OUTPUT</div>
+    </div>
+
+    <!-- Output -->
+    <div class="output-section">
+      <div class="output-box">
+        <div class="label">TERMINAL</div>
+        <div class="icon">💻</div>
+        <div class="title">Investigative Narrative</div>
+      </div>
+      <div class="output-box">
+        <div class="label">FILE</div>
+        <div class="icon">📁</div>
+        <div class="title">report.json</div>
+      </div>
+      <div class="output-box">
+        <div class="label">DASHBOARD</div>
+        <div class="icon">🌐</div>
+        <div class="title">Streamlit UI</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Hackathon Requirements -->
+  <div class="req-section">
+    <div class="req-item">
+      <div class="req-check">✓</div>
+      <div>
+        <div class="req-text">Self-Correction</div>
+        <div class="req-sub">validate_findings() + retry loop</div>
+      </div>
+    </div>
+    <div class="req-item">
+      <div class="req-check">✓</div>
+      <div>
+        <div class="req-text">Accuracy Validation</div>
+        <div class="req-sub">Line-number tracking per finding</div>
+      </div>
+    </div>
+    <div class="req-item">
+      <div class="req-check">✓</div>
+      <div>
+        <div class="req-text">Analytical Reasoning</div>
+        <div class="req-sub">Structured AI narrative output</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tech Stack -->
+  <div class="tech-section">
+    <div class="tech-title">// TECHNOLOGY STACK</div>
+    <div class="tech-grid">
+      <div class="tech-item">
+        <div class="tech-dot" style="background: var(--accent)"></div>
+        Python 3.12.3
+      </div>
+      <div class="tech-item">
+        <div class="tech-dot" style="background: var(--red)"></div>
+        Groq API (Free Tier)
+      </div>
+      <div class="tech-item">
+        <div class="tech-dot" style="background: var(--yellow)"></div>
+        Llama 3.1 8B Instant
+      </div>
+      <div class="tech-item">
+        <div class="tech-dot" style="background: var(--green)"></div>
+        Ubuntu WSL2
+      </div>
+      <div class="tech-item">
+        <div class="tech-dot" style="background: var(--accent)"></div>
+        Streamlit Dashboard
+      </div>
+      <div class="tech-item">
+        <div class="tech-dot" style="background: var(--dim)"></div>
+        python-dotenv
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    FIND EVIL! HACKATHON — SANS INSTITUTE — BUILT BY <span>SHALOM PUTRI</span> — github.com/ciputrii21/find-evil-agent
+  </div>
+
+</div>
+</body>
+</html>
